@@ -1,0 +1,9 @@
+{
+  "name": "braves-secret-santa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Eighth Grade Braves Secret Santa: snow globe draw, no sign-in",
+  "dependencies": {
+    "@upstash/redis": "^1.34.0"
+  }
+}

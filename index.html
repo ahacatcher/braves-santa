@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eighth Grade Braves Secret Santa</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --lacquer:#08080a; --graphite:#17171a; --red:#a3111c; --red-d:#7d0d16;
+    --snow:#f7f7f5; --silver:#c9ccd1; --muted:#6a6d74; --ink:#121214;
+    --g:min(80vw,330px);
+    --display:'Bodoni Moda','Bodoni 72','Didot',Georgia,'Times New Roman',serif;
+    --ui:'Jost','Avenir Next','Helvetica Neue',Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    font-family:var(--ui);font-size:16px;line-height:1.5;color:var(--ink);
+    background:
+      radial-gradient(760px 520px at 50% 22%, rgba(163,17,28,.30), rgba(163,17,28,0) 70%),
+      radial-gradient(1200px 800px at 50% 0%, #1a1a1f, var(--lacquer) 70%) fixed;
+    background-color:var(--lacquer);min-height:100vh;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:30px 18px 64px}
+
+  /* ---------- masthead ---------- */
+  .mast{text-align:center;color:#fff;margin:0 0 26px}
+  h1{font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(40px,11vw,58px);line-height:1;margin:0;letter-spacing:.01em}
+  .mast p{margin:10px 0 0;color:var(--silver);letter-spacing:.22em;font-size:12px;text-transform:uppercase}
+
+  /* ---------- the globe ---------- */
+  .stage{display:flex;justify-content:center;margin:0 0 30px}
+  .globe-wrap{width:var(--g);transform-origin:50% 100%;position:relative}
+  .globe-wrap.shaking{animation:shake .5s ease-in-out infinite}
+  @keyframes shake{
+    0%,100%{transform:translate(0,0) rotate(0)}
+    15%{transform:translate(-7px,-9px) rotate(-5deg)}
+    35%{transform:translate(8px,-3px) rotate(4.5deg)}
+    55%{transform:translate(-6px,-10px) rotate(-3.5deg)}
+    75%{transform:translate(6px,-2px) rotate(3deg)}
+  }
+  .globe{
+    position:relative;width:var(--g);height:var(--g);border-radius:50%;overflow:hidden;
+    background:radial-gradient(circle at 50% 34%,#2b2c32 0%,#141518 52%,#09090b 100%);
+    box-shadow:0 34px 60px -10px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.38);
+  }
+  #gcv{position:absolute;inset:0;width:100%;height:100%}
+  .mound{
+    position:absolute;left:-4%;right:-4%;bottom:-9%;height:25%;
+    background:radial-gradient(ellipse 60% 100% at 50% 0%,#ffffff 0%,#e6e8eb 55%,#c4c8ce 100%);
+    border-radius:50% 50% 0 0/80% 80% 0 0;
+  }
+  .gift{position:absolute;left:50%;bottom:11%;width:17%;transform:translateX(-50%)}
+  .gift svg{display:block;width:100%;height:auto}
+  .glass{
+    position:absolute;inset:0;border-radius:50%;pointer-events:none;
+    background:
+      radial-gradient(ellipse 34% 20% at 29% 19%,rgba(255,255,255,.62),rgba(255,255,255,0) 72%),
+      radial-gradient(ellipse 70% 12% at 50% 98%,rgba(255,255,255,.22),rgba(255,255,255,0) 75%),
+      radial-gradient(circle at 50% 50%,rgba(255,255,255,0) 62%,rgba(255,255,255,.10) 100%);
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.30),inset 0 -22px 40px rgba(0,0,0,.35);
+  }
+  .reveal{
+    position:absolute;left:11%;right:11%;top:19%;text-align:center;color:#fff;
+    opacity:0;transform:translateY(8px) scale(.96);transition:opacity 1.4s ease .2s,transform 1.4s ease .2s;pointer-events:none;
+  }
+  .reveal.on{opacity:1;transform:none}
+  .reveal-lbl{display:block;font-size:13px;letter-spacing:.14em;color:var(--silver);margin-bottom:6px}
+  .reveal-name{
+    display:block;font-family:var(--display);font-style:italic;font-weight:500;line-height:1.04;
+    text-shadow:0 0 22px rgba(255,255,255,.35),0 2px 0 rgba(0,0,0,.4);word-break:break-word;
+  }
+
+  /* ---------- base, feather trim, plaque ---------- */
+  .neck{
+    width:54%;height:18px;margin:-9px auto 0;position:relative;z-index:2;
+    background:linear-gradient(90deg,#868a92,#e3e5e9 30%,#fff 50%,#d9dce1 70%,#7b7f87);
+    border-radius:0 0 46% 46%/0 0 100% 100%;
+  }
+  .plinth{
+    width:90%;margin:-3px auto 0;padding:0 0 16px;border-radius:12px 12px 24px 24px;overflow:hidden;position:relative;
+    background:linear-gradient(180deg,#26262b 0%,#0b0b0d 45%,#000 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 22px 34px rgba(0,0,0,.7);
+  }
+  .trim{
+    height:16px;margin:12px 0 0;background-color:var(--red);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='16' viewBox='0 0 30 16'%3E%3Cpath d='M3 13.5C10 12.5 20 8.5 27.5 2.5 23 9.5 12 14.5 3 13.5Z' fill='%23f7f7f5'/%3E%3Cpath d='M4 13 26 3.4' stroke='%23a3111c' stroke-width='.8' fill='none'/%3E%3C/svg%3E");
+    background-repeat:repeat-x;background-position:center;
+    box-shadow:0 1px 0 rgba(255,255,255,.28),inset 0 -2px 0 rgba(0,0,0,.35);
+  }
+  .plaque{
+    margin:0 18px;padding:9px 10px 8px;text-align:center;border-radius:3px;
+    background:linear-gradient(180deg,#151518,#0a0a0c);
+    box-shadow:inset 0 0 0 1px #0a0a0c,inset 0 0 0 2px rgba(201,204,209,.55);
+    color:#e9ebee;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;line-height:1.55;
+  }
+
+  /* ---------- cards ---------- */
+  .card{
+    background:var(--snow);border-radius:4px;padding:26px 24px 24px;margin:0 0 14px;
+    box-shadow:0 0 0 1px rgba(201,204,209,.85),0 18px 40px rgba(0,0,0,.5);
+  }
+  .card h2{font-family:var(--display);font-weight:700;font-size:25px;line-height:1.15;margin:0 0 8px;letter-spacing:.005em}
+  .card h3{font-family:var(--display);font-weight:700;font-size:18px;margin:20px 0 8px}
+  .card p{margin:0 0 12px}
+  .center{text-align:center}
+  .muted{color:var(--muted);font-size:14.5px}
+  label{display:block;font-weight:500;margin:6px 0 6px}
+  select,input[type=password]{
+    width:100%;font:inherit;padding:13px 12px;border-radius:3px;border:1px solid #aeb2b9;background:#fff;color:var(--ink)
+  }
+  textarea{width:100%;font:inherit;padding:12px;border-radius:3px;border:1px solid #aeb2b9;background:#fff;color:var(--ink)}
+  select:focus-visible,input:focus-visible,textarea:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid #1b6fe0;outline-offset:2px}
+  .btn{
+    font:500 16px/1 var(--ui);letter-spacing:.04em;border:0;border-radius:3px;padding:15px 22px;cursor:pointer;
+    background:var(--red);color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.28);
+  }
+  .btn:hover{background:#b8141f}
+  .btn:active{transform:translateY(1px)}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .btn.big{width:100%;font-size:17px;padding:18px}
+  .btn.dark{background:var(--ink)}
+  .btn.dark:hover{background:#2a2a2f}
+  .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px #9a9ea6}
+  .btn.ghost:hover{background:rgba(0,0,0,.05)}
+  .btn.small{padding:8px 13px;font-size:13px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  .stack{display:grid;gap:10px;margin-top:16px}
+  .msg{color:#1c6a45;font-weight:500;font-size:14px}
+  .err{background:#fbe9ea;border-left:4px solid var(--red);color:#5e0b12;padding:10px 12px;margin:0 0 14px;font-weight:500}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{background:#fff;box-shadow:inset 0 0 0 1px #c9ccd1;border-radius:99px;padding:4px 12px;font-size:14px}
+  .chip.red{background:#f6e3e5;box-shadow:inset 0 0 0 1px #dba5aa}
+  .bar{height:8px;background:#e1e3e6;border-radius:99px;overflow:hidden;margin:8px 0 4px}
+  .bar>i{display:block;height:100%;background:var(--red);transition:width .5s}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th{text-align:left;font-weight:500;font-size:13px;color:var(--muted);padding:6px 4px}
+  td{padding:9px 4px;border-top:1px solid #d9dbdf;vertical-align:middle}
+  td.arrow{color:var(--muted);width:24px;text-align:center}
+  .loading{text-align:center;font-family:var(--display);font-style:italic;font-size:20px;padding:10px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .foot{text-align:center;color:#8c9097;font-size:13px;margin-top:22px}
+  .foot a{color:#8c9097}
+  @media (prefers-reduced-motion:reduce){ .globe-wrap.shaking{animation:none} .reveal{transition:opacity .4s} }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="mast">
+    <h1>Secret Santa</h1>
+  </header>
+
+  <section class="stage" aria-label="Snow globe">
+    <div class="globe-wrap" id="gw">
+      <div class="globe" id="globe">
+        <div class="mound"></div>
+        <canvas id="gcv" aria-hidden="true"></canvas>
+        <div class="gift" aria-hidden="true">
+          <svg viewBox="0 0 60 58" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="24" width="48" height="31" fill="#0d0d10" stroke="#4a4b52" stroke-width="1"/>
+            <rect x="3" y="16" width="54" height="11" fill="#17171b" stroke="#4a4b52" stroke-width="1"/>
+            <rect x="26" y="16" width="8" height="39" fill="#a3111c"/>
+            <rect x="3" y="19.5" width="54" height="4" fill="#a3111c"/>
+            <path d="M30 16C24 6 12 6 14 12c1 4 10 4 16 4Z" fill="#c4202c"/>
+            <path d="M30 16C36 6 48 6 46 12c-1 4-10 4-16 4Z" fill="#c4202c"/>
+            <circle cx="30" cy="16" r="3.4" fill="#8e0d17"/>
+          </svg>
+        </div>
+        <div class="reveal" id="reveal">
+          <span class="reveal-lbl">Your Secret Santa is</span>
+          <span class="reveal-name" id="rname"></span>
+        </div>
+        <div class="glass"></div>
+      </div>
+      <div class="neck"></div>
+      <div class="plinth">
+        <div class="trim"></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="app" aria-live="polite"></div>
+  <p class="foot"><a href="#" id="org-link">Organizer</a></p>
+</main>
+
+<script>
+(function(){
+'use strict';
+
+var $ = function(s){ return document.querySelector(s); };
+var esc = function(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+};
+var sleep = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
+function store(k, v){
+  try {
+    if (v === undefined) return JSON.parse(localStorage.getItem(k));
+    if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v));
+  } catch (e) {}
+  return null;
+}
+function sstore(k, v){
+  try {
+    if (v === undefined) return sessionStorage.getItem(k);
+    if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v);
+  } catch (e) {}
+  return null;
+}
+var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+async function api(path, body){
+  var opt = body ? { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) } : { cache:'no-store' };
+  var r = await fetch(path, opt), j = {};
+  try { j = await r.json(); } catch (e) {}
+  if (!r.ok) { var e = new Error(j.error || 'Something went wrong. Please try again.'); e.status = r.status; throw e; }
+  return j;
+}
+
+/* ---------- state ---------- */
+var S = {
+  people:[], left:0, loaded:false, loadErr:'',
+  me: store('braves-me'), phase:null, meId:null, selWho:'', busy:false,
+  revealed:false, gotName:'', error:'',
+  view:'play', pass:'', adminData:null, adminErr:'', showMatches:false,
+  confirmReset:null, copyFallback:null, msg:'', dirty:false
+};
+function card(inner){ return '<section class="card">' + inner + '</section>'; }
+function chip(t, cls){ return '<span class="chip ' + (cls || '') + '">' + esc(t) + '</span>'; }
+function nameOf(id){
+  var p = S.people.find(function(x){ return x.id === id; });
+  return p ? p.name : '';
+}
+
+/* ---------- the globe: snow physics inside the glass ---------- */
+var gcv = $('#gcv'), gx = gcv.getContext('2d');
+var G = { s:0, cx:0, cy:0, r:0, floor:0, flakes:[], shakeUntil:0, power:0 };
+function gsize(){
+  var s = $('#globe').clientWidth || 300, dpr = window.devicePixelRatio || 1;
+  gcv.width = Math.round(s * dpr); gcv.height = Math.round(s * dpr);
+  gx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  G.s = s; G.cx = s / 2; G.cy = s / 2; G.r = s / 2; G.floor = s * 0.862;
+  if (!G.flakes.length) initFlakes(150);
+  G.flakes.forEach(function(f){ if (f.rest) restOnFloor(f); });
+}
+function restOnFloor(f){
+  var half = Math.sqrt(Math.max(0, G.r * G.r - Math.pow(G.floor - G.cy, 2))) - 8;
+  f.x = G.cx + (Math.random() * 2 - 1) * half;
+  f.y = floorAt(f.x) - f.jit;
+}
+function floorAt(x){ return G.floor - G.s * 0.03 * Math.max(0, 1 - Math.abs(x - G.cx) / (G.r * 0.9)); }
+function initFlakes(n){
+  for (var i = 0; i < n; i++) {
+    var f = { x:0, y:0, vx:0, vy:0, r:0.9 + Math.random() * 2.1, ph:Math.random() * 6.28,
+              a:0.65 + Math.random() * 0.35, rest:true, jit:Math.random() * 7,
+              silver: Math.random() < 0.3 };
+    G.flakes.push(f);
+  }
+  G.flakes.forEach(restOnFloor);
+}
+function globeShake(ms, power){
+  G.shakeUntil = performance.now() + ms; G.power = reduce ? power * 0.4 : power;
+  if (!reduce) {
+    var gw = $('#gw'); gw.classList.add('shaking');
+    setTimeout(function(){ gw.classList.remove('shaking'); }, ms);
+  }
+}
+function gstep(t){
+  var shaking = t < G.shakeUntil, k = shaking ? G.power : 0;
+  gx.clearRect(0, 0, G.s, G.s);
+  for (var i = 0; i < G.flakes.length; i++) {
+    var f = G.flakes[i];
+    if (shaking) {
+      f.rest = false;
+      var dx0 = f.x - G.cx, dy0 = f.y - G.cy, d0 = Math.hypot(dx0, dy0) || 1;
+      f.vx += (Math.random() - 0.5) * 1.5 * k - (dy0 / d0) * 0.07 * k;     // churn + swirl
+      f.vy += (Math.random() - 0.5) * 1.5 * k + (dx0 / d0) * 0.07 * k - 0.04 * k;
+    }
+    if (!f.rest) {
+      f.vy += 0.03; f.vx *= 0.986; f.vy *= 0.986;
+      f.x += f.vx + Math.sin(t / 420 + f.ph) * 0.14; f.y += f.vy;
+      var dx = f.x - G.cx, dy = f.y - G.cy, d = Math.hypot(dx, dy), lim = G.r - 7 - f.r;
+      if (d > lim) {
+        var nx = dx / d, ny = dy / d, dot = f.vx * nx + f.vy * ny;
+        f.x = G.cx + nx * lim; f.y = G.cy + ny * lim; f.vx -= 1.7 * dot * nx; f.vy -= 1.7 * dot * ny;
+      }
+      var fy = floorAt(f.x) - f.jit;
+      if (f.y >= fy) {
+        f.y = fy;
+        if (shaking) f.vy *= -0.35; else { f.rest = true; f.vx = 0; f.vy = 0; }
+      }
+    }
+    gx.globalAlpha = f.a; gx.fillStyle = f.silver ? '#c9ccd1' : '#ffffff';
+    gx.beginPath(); gx.arc(f.x, f.y, f.r, 0, 6.2832); gx.fill();
+  }
+  gx.globalAlpha = 1;
+  requestAnimationFrame(gstep);
+}
+window.addEventListener('resize', gsize);
+
+function updateGlobe(){
+  var rv = $('#reveal'), on = !!(S.me && S.revealed && S.gotName && S.view === 'play' && S.phase !== 'drawing');
+  if (on) {
+    var n = S.gotName, L = n.length, g = $('#globe').clientWidth || 330;
+    var px = L <= 6 ? 48 : L <= 9 ? 42 : L <= 12 ? 35 : 28;
+    var rn = $('#rname'); rn.textContent = n; rn.style.fontSize = (px * g / 330) + 'px';
+  }
+  rv.classList.toggle('on', on);
+}
+
+/* ---------- play view ---------- */
+function playView(){
+  if (!S.loaded) {
+    if (S.loadErr) return card('<h2>Can\'t open the globe</h2><p>' + esc(S.loadErr) + '</p><button class="btn" data-act="retry">Try again</button>');
+    return card('<div class="loading">Polishing the glass…</div>');
+  }
+  if (S.phase === 'drawing') {
+    return card('<div class="center"><h2>Shaking the globe</h2><p class="muted">Your name is settling…</p></div>');
+  }
+  if (S.me) {
+    if (S.revealed && S.gotName) {
+      return card('<div class="center"><span class="sr">Your Secret Santa is ' + esc(S.gotName) + '.</span>' +
+        '<h2>Keep it between us.</h2>' +
+        '<button class="btn ghost small" data-act="hide">Hide my name</button></div>');
+    }
+    var who = nameOf(S.me.id);
+    return card('<div class="center"><h2>You\'ve already drawn' + (who ? ', ' + esc(who) : '') + '.</h2>' +
+      (S.error ? '<div class="err">' + esc(S.error) + '</div>' : '') +
+            '<button class="btn dark" data-act="show">Show my name again</button></div>');
+  }
+  var waiting = S.people.filter(function(p){ return !p.drawn; });
+  if (!waiting.length) {
+    return card('<div class="center"><h2>The globe is empty.</h2><p class="muted">Everyone has drawn. If you drew on a different phone and need your name again, ask the organizer.</p></div>');
+  }
+  if (S.phase === 'confirm' && S.meId) {
+    return card(
+      (S.error ? '<div class="err">' + esc(S.error) + '</div>' : '') +
+      '<div class="center"><h2>Hello, ' + esc(nameOf(S.meId)) + '.</h2>' +
+      '<p>Ready to shake the globe? Whatever name settles is final.</p></div>' +
+      '<div class="stack"><button class="btn big" data-act="draw">Shake the globe</button>' +
+      '<button class="btn ghost" data-act="back">That\'s not me</button></div>');
+  }
+  var opts = waiting.map(function(p){
+    return '<option value="' + esc(p.id) + '"' + (S.selWho === p.id ? ' selected' : '') + '>' + esc(p.name) + '</option>';
+  }).join('');
+  return card(
+    '<h2>Who are you?</h2>' +
+    '<label for="who">My name is</label>' +
+    '<select id="who"><option value="">Choose your name</option>' + opts + '</select>' +
+    '<div class="stack"><button class="btn big" id="btn-me" data-act="me"' + (S.selWho ? '' : ' disabled') + '>That\'s me</button></div>' +
+    '');
+}
+
+/* ---------- organizer view ---------- */
+function orgView(){
+  var d = S.adminData;
+  if (!d) {
+    return card('<h2>Organizer</h2><p class="muted">Enter the organizer passcode.</p>' +
+      (S.adminErr ? '<div class="err">' + esc(S.adminErr) + '</div>' : '') +
+      '<label for="pass">Passcode</label><input id="pass" type="password" autocomplete="current-password">' +
+      '<div class="stack"><button class="btn" data-act="login">Open organizer view</button>' +
+      '<button class="btn ghost" data-act="leave">Back to the globe</button></div>');
+  }
+  var done = d.pulls.length, total = d.total, pct = total ? Math.round(done / total * 100) : 0;
+  var h = card('<h2>Progress</h2>' +
+    '<div><b>' + done + ' of ' + total + '</b> have drawn</div>' +
+    '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+    '<h3>Hasn\'t drawn yet (' + d.notDrawn.length + ')</h3>' +
+    (d.notDrawn.length ? '<div class="chips">' + d.notDrawn.map(function(p){ return chip(p.name, 'red'); }).join('') + '</div>' : '<p class="muted">Everyone has drawn.</p>') +
+    '<h3>Still in the globe (' + d.inBag.length + ')</h3>' +
+    (d.inBag.length ? '<div class="chips">' + d.inBag.map(function(p){ return chip(p.name); }).join('') + '</div>' : '<p class="muted">The globe is empty.</p>') +
+    '<div class="row"><button class="btn ghost small" data-act="refresh">Refresh</button><span class="msg">' + esc(S.msg) + '</span></div>');
+
+  var m = '<h2>Who has whom</h2>';
+  if (!S.showMatches) {
+    m += '<p class="muted">' + done + ' match' + (done === 1 ? '' : 'es') + ' so far. Hidden until you ask, so you can stay surprised if you\'re playing.</p>' +
+      '<button class="btn dark" data-act="showMatches">Show matches</button>';
+  } else {
+    if (!d.pulls.length) m += '<p class="muted">Nobody has drawn yet.</p>';
+    else {
+      m += '<table><thead><tr><th>Gift giver</th><th></th><th>Drew</th><th></th></tr></thead><tbody>' +
+        d.pulls.map(function(p){
+          var sure = S.confirmReset === p.drawerId;
+          return '<tr><td>' + esc(p.drawerName) + '</td><td class="arrow">→</td><td><b>' + esc(p.gotName) + '</b></td>' +
+            '<td style="text-align:right"><button class="btn small ghost" data-act="reset-one" data-id="' + esc(p.drawerId) + '">' + (sure ? 'Tap again to confirm' : 'Reset') + '</button></td></tr>';
+        }).join('') + '</tbody></table>';
+    }
+    m += '<div class="row"><button class="btn dark small" data-act="copy">Copy list</button><button class="btn ghost small" data-act="hideMatches">Hide matches</button></div>';
+    if (S.copyFallback) m += '<p class="muted" style="margin-top:10px">Copy didn\'t work here. Select and copy this:</p><textarea readonly rows="6">' + esc(S.copyFallback) + '</textarea>';
+    m += '<p class="muted" style="margin:12px 0 0">Reset puts one person\'s drawn name back in the globe and lets them draw again. Use it to fix a mix-up.</p>';
+  }
+  h += card(m);
+  h += card('<h2>Start over</h2><p class="muted">Clears every draw and puts all the names back in the globe.</p>' +
+    '<button class="btn ghost" data-act="reset-all">' + (S.confirmReset === 'ALL' ? 'Tap again to reset everything' : 'Reset everything') + '</button>');
+  h += '<div class="row" style="justify-content:center"><button class="btn small" style="background:transparent;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)" data-act="leave">Back to the globe</button></div>';
+  return h;
+}
+
+function render(){
+  $('#app').innerHTML = S.view === 'org' ? orgView() : playView();
+  updateGlobe();
+}
+function rerender(){
+  var a = document.activeElement;
+  if (a && (a.id === 'who' || a.id === 'pass')) { S.dirty = true; return; }
+  render();
+}
+document.addEventListener('focusout', function(e){
+  if (S.dirty && (e.target.id === 'who' || e.target.id === 'pass')) { S.dirty = false; setTimeout(render, 0); }
+});
+
+/* ---------- actions ---------- */
+async function loadState(){
+  try {
+    var j = await api('/api/state');
+    S.people = j.people; S.left = j.left; S.loaded = true; S.loadErr = '';
+    if (S.me) {
+      var p = S.people.find(function(x){ return x.id === S.me.id; });
+      if (!p || !p.drawn) { S.me = null; store('braves-me', null); S.revealed = false; S.gotName = ''; }
+    }
+  } catch (e) {
+    if (!S.loaded) S.loadErr = e.status ? e.message : 'Can\'t reach the globe. Check your connection.';
+  }
+  if (S.view === 'play' && S.phase !== 'drawing') rerender();
+}
+
+async function doDraw(){
+  if (S.busy) return;
+  S.busy = true; S.error = ''; S.phase = 'drawing'; render(); globeShake(3400, 1);
+  var t0 = Date.now(), res = null, err = null;
+  try { res = await api('/api/draw', { id: S.meId }); } catch (e) { err = e; }
+  await sleep(Math.max(0, 3400 - (Date.now() - t0)));
+  S.busy = false;
+  if (err) { S.phase = 'confirm'; S.error = err.message; render(); loadState(); return; }
+  S.me = { id: S.meId, token: res.token }; store('braves-me', S.me);
+  S.gotName = res.gotName; S.revealed = true; S.phase = null; S.meId = null; S.selWho = '';
+  render(); loadState();
+}
+
+async function showAgain(){
+  try {
+    var j = await api('/api/mine', { id: S.me.id, token: S.me.token });
+    S.gotName = j.gotName; S.error = ''; globeShake(1600, 0.6);
+    await sleep(1500); S.revealed = true; render();
+  } catch (e) { S.error = e.message; render(); }
+}
+
+async function adminCall(action, extra){
+  var j = await api('/api/admin', Object.assign({ passcode: S.pass, action: action }, extra || {}));
+  S.adminData = j; return j;
+}
+async function login(){
+  var el = $('#pass'); S.pass = el ? el.value : S.pass;
+  S.adminErr = '';
+  try { await adminCall('view'); sstore('braves-pass', S.pass); }
+  catch (e) { S.adminErr = e.message; S.adminData = null; }
+  render();
+}
+async function refresh(){
+  try { await adminCall('view'); S.msg = ''; } catch (e) { S.msg = e.message; }
+  render();
+}
+async function copyMatches(){
+  var d = S.adminData;
+  var text = d.pulls.map(function(p){ return p.drawerName + ' → ' + p.gotName; }).join('\n');
+  if (d.notDrawn.length) text += '\n\nHasn\'t drawn yet: ' + d.notDrawn.map(function(p){ return p.name; }).join(', ');
+  try { await navigator.clipboard.writeText(text); S.copyFallback = null; S.msg = 'Copied'; }
+  catch (e) { S.copyFallback = text; }
+  render();
+}
+
+var actions = {
+  retry: function(){ S.loadErr = ''; render(); loadState(); },
+  me: function(){ if (!S.selWho) return; S.meId = S.selWho; S.phase = 'confirm'; S.error = ''; render(); },
+  back: function(){ S.phase = null; S.meId = null; S.error = ''; render(); },
+  draw: doDraw,
+  show: showAgain,
+  hide: function(){ S.revealed = false; render(); },
+  login: login,
+  leave: function(){ S.view = 'play'; render(); loadState(); },
+  refresh: refresh,
+  showMatches: function(){ S.showMatches = true; render(); },
+  hideMatches: function(){ S.showMatches = false; S.copyFallback = null; render(); },
+  copy: copyMatches,
+  'reset-one': async function(b){
+    var id = b.getAttribute('data-id');
+    if (S.confirmReset !== id) { S.confirmReset = id; render(); return; }
+    S.confirmReset = null;
+    try { await adminCall('reset-one', { id: id }); } catch (e) { S.msg = e.message; }
+    render();
+  },
+  'reset-all': async function(){
+    if (S.confirmReset !== 'ALL') { S.confirmReset = 'ALL'; render(); return; }
+    S.confirmReset = null;
+    try { await adminCall('reset-all'); S.msg = 'Everything reset'; } catch (e) { S.msg = e.message; }
+    render();
+  }
+};
+
+$('#app').addEventListener('click', function(e){
+  var b = e.target.closest('[data-act]'); if (!b) return;
+  var fn = actions[b.getAttribute('data-act')]; if (fn) fn(b);
+});
+$('#app').addEventListener('change', function(e){
+  if (e.target.id === 'who') {
+    S.selWho = e.target.value;
+    var btn = $('#btn-me'); if (btn) btn.disabled = !S.selWho;
+  }
+});
+$('#app').addEventListener('keydown', function(e){
+  if (e.target.id === 'pass' && e.key === 'Enter') login();
+});
+$('#org-link').addEventListener('click', function(e){
+  e.preventDefault();
+  S.view = 'org'; S.adminErr = '';
+  var saved = sstore('braves-pass');
+  if (saved && !S.adminData) { S.pass = saved; render(); refresh(); return; }
+  render();
+});
+
+/* ---------- go ---------- */
+gsize(); requestAnimationFrame(gstep);
+render();
+loadState();
+setInterval(function(){
+  if (document.hidden) return;
+  if (S.view === 'play' && !S.busy) loadState();
+  else if (S.view === 'org' && S.adminData) { adminCall('view').then(function(){ rerender(); }).catch(function(){}); }
+}, 15000);
+})();
+</script>
+</body>
+</html>
